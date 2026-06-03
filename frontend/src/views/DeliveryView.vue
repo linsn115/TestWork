@@ -4,28 +4,16 @@
       <ActionPanel title="交付筛选" copy="按项目、需求、发版和状态筛选执行、缺陷与报告。">
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目</span>
-            <select v-model.number="filterForm.project_id" class="control-select">
-              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
-                {{ project.label }}
-              </option>
-            </select>
+            <span class="field-label">项目 ID</span>
+            <input v-model.number="filterForm.project_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">需求</span>
-            <select v-model.number="filterForm.requirement_id" class="control-select">
-              <option v-for="option in requirementOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">需求 ID</span>
+            <input v-model.number="filterForm.requirement_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">发版</span>
-            <select v-model.number="filterForm.release_id" class="control-select">
-              <option v-for="release in releaseOptions" :key="release.value" :value="release.value">
-                {{ release.label }}
-              </option>
-            </select>
+            <span class="field-label">发版 ID</span>
+            <input v-model.number="filterForm.release_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
             <span class="field-label">执行状态</span>
@@ -69,28 +57,12 @@
       >
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目</span>
-            <select v-model.number="planForm.project_id" class="control-select">
-              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
-                {{ project.label }}
-              </option>
-            </select>
+            <span class="field-label">项目 ID</span>
+            <input v-model.number="planForm.project_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">发版</span>
-            <select v-model.number="planForm.release_id" class="control-select">
-              <option v-for="release in releaseOptions" :key="release.value" :value="release.value">
-                {{ release.label }}
-              </option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="field-label">环境</span>
-            <select v-model.number="planForm.environment_id" class="control-select">
-              <option v-for="environment in environmentOptions" :key="environment.value" :value="environment.value">
-                {{ environment.label }}
-              </option>
-            </select>
+            <span class="field-label">发版 ID</span>
+            <input v-model.number="planForm.release_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
             <span class="field-label">计划名称</span>
@@ -98,19 +70,11 @@
           </label>
           <label class="field">
             <span class="field-label">范围标识</span>
-            <select v-model="planForm.scope_ref" class="control-select">
-              <option v-for="option in planScopeOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <input v-model="planForm.scope_ref" class="control" />
           </label>
           <label class="field">
-            <span class="field-label">测试用例版本</span>
-            <select v-model.number="planForm.test_case_version_id" class="control-select">
-              <option v-for="option in testCaseVersionOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">测试用例版本 ID</span>
+            <input v-model.number="planForm.test_case_version_id" class="control" type="number" min="1" />
           </label>
           <div class="action-row">
             <button class="button-primary" type="button" :disabled="workspace.actionLoading" @click="createPlan">
@@ -127,28 +91,16 @@
       >
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目</span>
-            <select v-model.number="bugForm.project_id" class="control-select">
-              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
-                {{ project.label }}
-              </option>
-            </select>
+            <span class="field-label">项目 ID</span>
+            <input v-model.number="bugForm.project_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">需求</span>
-            <select v-model.number="bugForm.requirement_id" class="control-select">
-              <option v-for="option in requirementOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">需求 ID</span>
+            <input v-model.number="bugForm.requirement_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">测试用例</span>
-            <select v-model.number="bugForm.test_case_id" class="control-select">
-              <option v-for="option in testCaseOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">测试用例 ID</span>
+            <input v-model.number="bugForm.test_case_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
             <span class="field-label">标题</span>
@@ -211,20 +163,12 @@
       >
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目</span>
-            <select v-model.number="reportForm.project_id" class="control-select">
-              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
-                {{ project.label }}
-              </option>
-            </select>
+            <span class="field-label">项目 ID</span>
+            <input v-model.number="reportForm.project_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">发版</span>
-            <select v-model.number="reportForm.release_id" class="control-select">
-              <option v-for="release in releaseOptions" :key="release.value" :value="release.value">
-                {{ release.label }}
-              </option>
-            </select>
+            <span class="field-label">发版 ID</span>
+            <input v-model.number="reportForm.release_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
             <span class="field-label">报告类型</span>
@@ -235,11 +179,7 @@
           </label>
           <label class="field">
             <span class="field-label">范围标识</span>
-            <select v-model="reportForm.scope_ref" class="control-select">
-              <option v-for="option in reportScopeOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <input v-model="reportForm.scope_ref" class="control" />
           </label>
           <label class="field">
             <span class="field-label">结论等级</span>
@@ -273,14 +213,7 @@ import { useRoute } from "vue-router";
 import ActionPanel from "@/components/ActionPanel.vue";
 import DataTablePanel from "@/components/DataTablePanel.vue";
 import DetailPanel from "@/components/DetailPanel.vue";
-import {
-  backendApi,
-  type BugDetail,
-  type EnvironmentItem,
-  type ExecutionPlanDetail,
-  type ReleaseItem,
-  type ReportDetail,
-} from "@/lib/api";
+import { backendApi, type BugDetail, type ExecutionPlanDetail, type ReportDetail } from "@/lib/api";
 import { firstInvalid, positiveNumber, requiredText } from "@/lib/validation";
 import { useWorkspaceStore } from "@/stores/workspace";
 
@@ -292,9 +225,6 @@ const selectedReportId = ref<number | null>(null);
 const selectedPlan = ref<ExecutionPlanDetail | null>(null);
 const selectedBug = ref<BugDetail | null>(null);
 const selectedReport = ref<ReportDetail | null>(null);
-const selectedCaseVersions = ref<Array<{ test_case_version_id: number; title: string; status: string; framework_type: string }>>([]);
-const releases = ref<ReleaseItem[]>([]);
-const environments = ref<EnvironmentItem[]>([]);
 const contextTestCaseId = ref<number | null>(null);
 const contextTestCaseVersionId = ref<number | null>(null);
 const contextReviewTaskId = ref<number | null>(null);
@@ -303,18 +233,18 @@ const contextReviewIssueId = ref<number | null>(null);
 const filterForm = reactive({
   project_id: 1,
   requirement_id: 1,
-  release_id: 0,
+  release_id: 3001,
   status: "",
   publish_status: "",
 });
 
 const planForm = reactive({
   project_id: 1,
-  release_id: 0,
+  release_id: 3001,
   plan_name: "前端工作台回归计划",
   scope_type: "REQUIREMENT",
   scope_ref: "REQ-ATP-001",
-  environment_id: 0,
+  environment_id: 4001,
   trigger_type: "MANUAL",
   framework_types: ["API"],
   test_case_version_id: 1,
@@ -332,7 +262,7 @@ const bugForm = reactive({
 
 const reportForm = reactive({
   project_id: 1,
-  release_id: 0,
+  release_id: 3001,
   report_type: "RELEASE",
   scope_ref: "1.0.0",
   conclusion_level: "MEDIUM_RISK",
@@ -353,87 +283,6 @@ const reportColumns = [
   { key: "publish_status", label: "发布状态", sortable: true },
   { key: "conclusion_level", label: "结论等级", sortable: true },
 ];
-
-const projectOptions = computed(() =>
-  workspace.projects.map((item) => ({
-    value: item.project_id,
-    label: `${item.project_code} / ${item.project_name}`,
-  })),
-);
-
-const requirementOptions = computed(() =>
-  workspace.requirements.map((item) => ({
-    value: item.requirement_id,
-    label: `${item.requirement_code} / ${item.title}`,
-  })),
-);
-
-const releaseOptions = computed(() =>
-  releases.value.map((item) => ({
-    value: item.release_id,
-    label: `${item.release_code} / ${item.release_name}`,
-  })),
-);
-
-const environmentOptions = computed(() =>
-  environments.value.map((item) => ({
-    value: item.environment_id,
-    label: `${item.env_code} / ${item.env_name}`,
-  })),
-);
-
-const planScopeOptions = computed(() => {
-  const selectedRequirement = workspace.requirements.find((item) => item.requirement_id === filterForm.requirement_id);
-  const options = [];
-  if (selectedRequirement) {
-    options.push({
-      value: selectedRequirement.requirement_code,
-      label: `需求 / ${selectedRequirement.requirement_code}`,
-    });
-  }
-  if (filterForm.release_id > 0) {
-    options.push({
-      value: String(filterForm.release_id),
-      label: `发版 ID / ${filterForm.release_id}`,
-    });
-  }
-  return options;
-});
-
-const reportScopeOptions = computed(() => {
-  const selectedRelease = releases.value.find((item) => item.release_id === reportForm.release_id);
-  const selectedRequirement = workspace.requirements.find((item) => item.requirement_id === filterForm.requirement_id);
-  const options = [];
-  if (selectedRelease) {
-    options.push({
-      value: selectedRelease.release_code,
-      label: `发版 / ${selectedRelease.release_code}`,
-    });
-  }
-  if (selectedRequirement) {
-    options.push({
-      value: selectedRequirement.requirement_code,
-      label: `需求 / ${selectedRequirement.requirement_code}`,
-    });
-  }
-  return options;
-});
-
-const testCaseOptions = computed(() =>
-  workspace.testCases
-    .filter((item) => item.requirement_id === bugForm.requirement_id)
-    .map((item) => ({
-      value: item.test_case_id,
-      label: `${item.title} (#${item.test_case_id})`,
-    })),
-);
-
-const testCaseVersionOptions = computed(() =>
-  selectedCaseVersions.value.map((item) => ({
-    value: item.test_case_version_id,
-    label: `${item.title} (#${item.test_case_version_id})`,
-  })),
-);
 
 const deliveryRows = computed(() => [
   ...workspace.executionPlans.map((item) => ({
@@ -532,56 +381,7 @@ const drilldownContextEntries = computed(() => {
   return entries;
 });
 
-watch(
-  () => filterForm.project_id,
-  () => {
-    void loadProjectResources(filterForm.project_id);
-  },
-);
-
-watch(
-  () => [filterForm.requirement_id, filterForm.release_id].join(":"),
-  () => {
-    if (planScopeOptions.value[0]) {
-      planForm.scope_ref = planScopeOptions.value[0].value;
-    }
-    if (reportScopeOptions.value[0]) {
-      reportForm.scope_ref = reportScopeOptions.value[0].value;
-    }
-  },
-);
-
-watch(
-  () => bugForm.requirement_id,
-  () => {
-    const firstCase = testCaseOptions.value[0];
-    if (firstCase) {
-      bugForm.test_case_id = firstCase.value;
-      void loadTestCaseVersions(firstCase.value);
-    }
-  },
-);
-
-watch(
-  () => bugForm.test_case_id,
-  (testCaseId) => {
-    if (testCaseId > 0) {
-      void loadTestCaseVersions(testCaseId);
-    }
-  },
-);
-
 onMounted(async () => {
-  if (!workspace.requirements.length) {
-    await workspace.bootstrap();
-  }
-  if (workspace.projects[0]) {
-    filterForm.project_id = workspace.projects[0].project_id;
-    planForm.project_id = workspace.projects[0].project_id;
-    bugForm.project_id = workspace.projects[0].project_id;
-    reportForm.project_id = workspace.projects[0].project_id;
-  }
-  await loadProjectResources(filterForm.project_id);
   await syncFromRoute();
 });
 
@@ -602,34 +402,6 @@ watch(
   },
 );
 
-async function loadProjectResources(projectId: number) {
-  if (!Number.isFinite(projectId) || projectId <= 0) {
-    releases.value = [];
-    environments.value = [];
-    return;
-  }
-  const [releaseItems, environmentItems] = await Promise.all([
-    backendApi.getProjectReleases(projectId),
-    backendApi.getProjectEnvironments(projectId),
-  ]);
-  releases.value = releaseItems;
-  environments.value = environmentItems;
-  if (releases.value[0]) {
-    filterForm.release_id = releases.value[0].release_id;
-    planForm.release_id = releases.value[0].release_id;
-    reportForm.release_id = releases.value[0].release_id;
-  }
-  if (environments.value[0]) {
-    planForm.environment_id = environments.value[0].environment_id;
-  }
-  if (planScopeOptions.value[0]) {
-    planForm.scope_ref = planScopeOptions.value[0].value;
-  }
-  if (reportScopeOptions.value[0]) {
-    reportForm.scope_ref = reportScopeOptions.value[0].value;
-  }
-}
-
 async function syncFromRoute() {
   const requirementId = route.query.requirementId ? Number(route.query.requirementId) : null;
   const executionPlanId = route.query.executionPlanId ? Number(route.query.executionPlanId) : null;
@@ -648,9 +420,6 @@ async function syncFromRoute() {
   if (requirementId) {
     filterForm.requirement_id = requirementId;
     bugForm.requirement_id = requirementId;
-  } else if (workspace.requirements[0]) {
-    filterForm.requirement_id = workspace.requirements[0].requirement_id;
-    bugForm.requirement_id = workspace.requirements[0].requirement_id;
   }
   if (testCaseId) {
     bugForm.test_case_id = testCaseId;
@@ -660,13 +429,6 @@ async function syncFromRoute() {
   }
 
   await applyFilters();
-  await loadTestCaseVersions(bugForm.test_case_id);
-  if (planScopeOptions.value[0]) {
-    planForm.scope_ref = planScopeOptions.value[0].value;
-  }
-  if (reportScopeOptions.value[0]) {
-    reportForm.scope_ref = reportScopeOptions.value[0].value;
-  }
 
   if (executionPlanId) {
     await selectDeliveryItem(`plan-${executionPlanId}`);
@@ -689,18 +451,6 @@ async function syncFromRoute() {
 
   if (workspace.reports[0]) {
     await selectReportItem(workspace.reports[0].report_id);
-  }
-}
-
-async function loadTestCaseVersions(testCaseId: number) {
-  if (!Number.isFinite(testCaseId) || testCaseId <= 0) {
-    selectedCaseVersions.value = [];
-    return;
-  }
-
-  selectedCaseVersions.value = await backendApi.getTestCaseVersions(testCaseId);
-  if (selectedCaseVersions.value[0]) {
-    planForm.test_case_version_id = selectedCaseVersions.value[0].test_case_version_id;
   }
 }
 

@@ -25,40 +25,6 @@ export interface ProjectItem {
   test_point_count?: number;
 }
 
-export interface UserItem {
-  user_id: number;
-  username: string;
-  display_name: string;
-  email?: string | null;
-  status: string;
-}
-
-export interface ReleaseItem {
-  release_id: number;
-  project_id: number;
-  release_code: string;
-  release_name: string;
-  status: string;
-}
-
-export interface EnvironmentItem {
-  environment_id: number;
-  project_id: number;
-  env_code: string;
-  env_name: string;
-  env_type: string;
-  status: string;
-}
-
-export interface ModuleItem {
-  module_id: number;
-  project_id: number;
-  module_code: string;
-  module_name: string;
-  parent_id?: number | null;
-  status: string;
-}
-
 export interface RequirementItem {
   requirement_id: number;
   requirement_code: string;
@@ -264,64 +230,6 @@ export interface ProjectCreatePayload {
   description?: string;
 }
 
-export interface ProjectUpdatePayload {
-  project_name?: string;
-  owner_id?: number;
-  status?: string;
-  description?: string;
-}
-
-export interface UserCreatePayload {
-  username: string;
-  display_name: string;
-  email?: string;
-}
-
-export interface ReleaseCreatePayload {
-  release_code: string;
-  release_name: string;
-  status?: string;
-  description?: string;
-}
-
-export interface ReleaseUpdatePayload {
-  release_name?: string;
-  status?: string;
-  description?: string;
-}
-
-export interface ModuleCreatePayload {
-  module_code: string;
-  module_name: string;
-  parent_id?: number;
-  path?: string;
-  sort_no?: number;
-  status?: string;
-}
-
-export interface ModuleUpdatePayload {
-  module_name?: string;
-  parent_id?: number;
-  path?: string;
-  sort_no?: number;
-  status?: string;
-}
-
-export interface EnvironmentCreatePayload {
-  env_code: string;
-  env_name: string;
-  env_type: string;
-  base_url?: string;
-  status?: string;
-}
-
-export interface EnvironmentUpdatePayload {
-  env_name?: string;
-  env_type?: string;
-  base_url?: string;
-  status?: string;
-}
-
 export interface RequirementCreatePayload {
   project_id: number;
   release_id?: number;
@@ -411,11 +319,7 @@ export interface AssetFilter {
   requirement_id?: number;
 }
 
-const fallbackApiHost =
-  typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
-    ? "127.0.0.1"
-    : "localhost";
-const baseURL = import.meta.env.VITE_API_BASE_URL ?? `http://${fallbackApiHost}:8000/api/v1`;
+const baseURL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
 export const api = axios.create({
   baseURL,
@@ -441,34 +345,8 @@ async function getData<T>(path: string): Promise<T> {
 }
 
 export const backendApi = {
-  getUsers: () => getPage<UserItem>("/users"),
-  createUser: (payload: UserCreatePayload) => postData<UserItem, UserCreatePayload>("/users", payload),
-
   getProjects: () => getPage<ProjectItem>("/projects"),
   createProject: (payload: ProjectCreatePayload) => postData<ProjectItem, ProjectCreatePayload>("/projects", payload),
-  updateProject: (projectId: number, payload: ProjectUpdatePayload) =>
-    api.put<Envelope<ProjectItem>>(`/projects/${projectId}`, payload),
-  getProjectReleases: (projectId: number) => getData<ReleaseItem[]>(`/projects/${projectId}/releases`),
-  getProjectEnvironments: (projectId: number) => getData<EnvironmentItem[]>(`/projects/${projectId}/environments`),
-  getProjectModules: (projectId: number) => getData<ModuleItem[]>(`/projects/${projectId}/modules`),
-  createProjectRelease: (projectId: number, payload: ReleaseCreatePayload) =>
-    postData<ReleaseItem, ReleaseCreatePayload>(`/projects/${projectId}/releases`, payload),
-  createProjectModule: (projectId: number, payload: ModuleCreatePayload) =>
-    postData<ModuleItem, ModuleCreatePayload>(`/projects/${projectId}/modules`, payload),
-  createProjectEnvironment: (projectId: number, payload: EnvironmentCreatePayload) =>
-    postData<EnvironmentItem, EnvironmentCreatePayload>(`/projects/${projectId}/environments`, payload),
-  deleteProjectRelease: (projectId: number, releaseId: number) =>
-    api.delete<Envelope<null>>(`/projects/${projectId}/releases/${releaseId}`),
-  deleteProjectModule: (projectId: number, moduleId: number) =>
-    api.delete<Envelope<null>>(`/projects/${projectId}/modules/${moduleId}`),
-  deleteProjectEnvironment: (projectId: number, environmentId: number) =>
-    api.delete<Envelope<null>>(`/projects/${projectId}/environments/${environmentId}`),
-  updateProjectRelease: (projectId: number, releaseId: number, payload: ReleaseUpdatePayload) =>
-    api.patch<Envelope<ReleaseItem>>(`/projects/${projectId}/releases/${releaseId}`, payload),
-  updateProjectModule: (projectId: number, moduleId: number, payload: ModuleUpdatePayload) =>
-    api.patch<Envelope<ModuleItem>>(`/projects/${projectId}/modules/${moduleId}`, payload),
-  updateProjectEnvironment: (projectId: number, environmentId: number, payload: EnvironmentUpdatePayload) =>
-    api.patch<Envelope<EnvironmentItem>>(`/projects/${projectId}/environments/${environmentId}`, payload),
 
   getRequirements: (params?: RequirementFilter) =>
     getPage<RequirementItem>("/requirements", params as Record<string, string | number | undefined> | undefined),

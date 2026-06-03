@@ -2,7 +2,6 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppError
-from app.db.models.context import Module, Release
 from app.db.models.project import Project
 from app.db.models.requirement import Requirement, RequirementVersion
 from app.db.models.review import ReviewTask
@@ -10,7 +9,6 @@ from app.db.models.test_case import TestCase, TestCaseVersion
 from app.db.models.test_point import TestPoint
 from app.db.models.test_point import TestPointVersion
 from app.services.projects import seed_projects
-from app.services.users import require_user
 
 
 def _requirement_relation_counts(db: Session, requirement_id: int) -> dict:
@@ -110,19 +108,11 @@ def seed_requirements(db: Session) -> None:
     project = db.scalar(select(Project).where(Project.project_code == "ATP"))
     if not project:
         raise AppError("seed project not found", status_code=500)
-    release = db.scalar(
-        select(Release).where(Release.project_id == project.id, Release.is_deleted.is_(False))
-    )
-    module = db.scalar(
-        select(Module).where(Module.project_id == project.id, Module.is_deleted.is_(False))
-    )
-    if not release or not module:
-        raise AppError("seed project resources not found", status_code=500)
 
     requirement = Requirement(
         project_id=project.id,
-        release_id=release.id,
-        module_id=module.id,
+        release_id=3001,
+        module_id=4001,
         source_type="MANUAL",
         requirement_code="REQ-ATP-001",
         title="Support requirement document management",
@@ -135,7 +125,7 @@ def seed_requirements(db: Session) -> None:
     version = RequirementVersion(
         requirement_id=requirement.id,
         version_no=1,
-        release_id=release.id,
+        release_id=3001,
         title="Support requirement document management",
         content="Support manual entry, import, version tracking, and linked asset tracing.",
         acceptance_criteria="Support version diff analysis and requirement baseline publishing.",
@@ -268,32 +258,11 @@ def get_requirement_version(db: Session, requirement_id: int, requirement_versio
 
 def create_requirement(db: Session, payload: dict) -> dict:
     seed_requirements(db)
-    require_user(db, payload["owner_id"], "owner not found")
     project = db.scalar(
         select(Project).where(Project.id == payload["project_id"], Project.is_deleted.is_(False))
     )
     if not project:
         raise AppError("project not found", status_code=404)
-    if payload.get("release_id") is not None:
-        release = db.scalar(
-            select(Release.id).where(
-                Release.id == payload["release_id"],
-                Release.project_id == payload["project_id"],
-                Release.is_deleted.is_(False),
-            )
-        )
-        if not release:
-            raise AppError("release not found", status_code=404)
-    if payload.get("module_id") is not None:
-        module = db.scalar(
-            select(Module.id).where(
-                Module.id == payload["module_id"],
-                Module.project_id == payload["project_id"],
-                Module.is_deleted.is_(False),
-            )
-        )
-        if not module:
-            raise AppError("module not found", status_code=404)
     normalized_code = payload["requirement_code"].strip().upper()
     exists = db.scalar(
         select(Requirement.id).where(

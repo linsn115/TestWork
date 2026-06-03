@@ -94,12 +94,8 @@ def test_openapi_exposes_frontend_contract_paths() -> None:
 
     expected_paths = {
         "/api/v1/health",
-        "/api/v1/users",
         "/api/v1/projects",
         "/api/v1/projects/{project_id}",
-        "/api/v1/projects/{project_id}/releases",
-        "/api/v1/projects/{project_id}/environments",
-        "/api/v1/projects/{project_id}/modules",
         "/api/v1/requirements",
         "/api/v1/requirements/{requirement_id}",
         "/api/v1/requirements/{requirement_id}/drilldown",
@@ -128,10 +124,6 @@ def test_openapi_exposes_frontend_contract_paths() -> None:
 def test_frontend_list_envelopes_and_detail_fields() -> None:
     list_contracts = [
         (
-            "/api/v1/users",
-            {"user_id", "username", "display_name", "status"},
-        ),
-        (
             "/api/v1/projects",
             {"project_id", "project_code", "project_name", "status", "requirement_count"},
         ),
@@ -159,18 +151,6 @@ def test_frontend_list_envelopes_and_detail_fields() -> None:
         assert expected_item_keys <= set(payload["items"][0])
 
     detail_contracts = [
-        (
-            "/api/v1/projects/1/releases",
-            None,
-        ),
-        (
-            "/api/v1/projects/1/environments",
-            None,
-        ),
-        (
-            "/api/v1/projects/1/modules",
-            None,
-        ),
         (
             "/api/v1/requirements/1/drilldown",
             {"requirement_id", "current_version", "relations", "reviews", "test_points", "test_cases"},
@@ -218,7 +198,7 @@ def test_project_update_and_duplicate_code() -> None:
         json={
             "project_code": "atp-web",
             "project_name": "Web Regression",
-            "owner_id": 1,
+            "owner_id": 2,
         },
     )
     assert create_response.status_code == 200
@@ -229,7 +209,7 @@ def test_project_update_and_duplicate_code() -> None:
         json={
             "project_code": "ATP-WEB",
             "project_name": "Duplicate",
-            "owner_id": 1,
+            "owner_id": 3,
         },
     )
     assert duplicate_response.status_code == 409
@@ -241,152 +221,6 @@ def test_project_update_and_duplicate_code() -> None:
     assert update_response.status_code == 200
     assert update_response.json()["data"]["status"] == "IN_PROGRESS"
     assert update_response.json()["data"]["description"] == "Owns web regression scope."
-
-
-def test_user_create_and_project_assign_owner() -> None:
-    users_response = client.get("/api/v1/users")
-    assert users_response.status_code == 200
-    seeded_usernames = [item["username"] for item in users_response.json()["data"]["items"]]
-    assert "owner" in seeded_usernames
-    assert "reviewer" in seeded_usernames
-
-    create_user_response = client.post(
-        "/api/v1/users",
-        json={
-            "username": "zhangsan",
-            "display_name": "张三",
-            "email": "zhangsan@example.com",
-        },
-    )
-    assert create_user_response.status_code == 200
-    user_id = create_user_response.json()["data"]["user_id"]
-
-    create_project_response = client.post(
-        "/api/v1/projects",
-        json={
-            "project_code": "ATP-USER-OWNER",
-            "project_name": "User Owner Project",
-            "owner_id": user_id,
-        },
-    )
-    assert create_project_response.status_code == 200
-    assert create_project_response.json()["data"]["owner_id"] == user_id
-
-    project_id = create_project_response.json()["data"]["project_id"]
-
-    create_release_response = client.post(
-        f"/api/v1/projects/{project_id}/releases",
-        json={
-            "release_code": "2.0.0",
-            "release_name": "Release 2.0",
-        },
-    )
-    assert create_release_response.status_code == 200
-
-    create_module_response = client.post(
-        f"/api/v1/projects/{project_id}/modules",
-        json={
-            "module_code": "WEB",
-            "module_name": "Web Module",
-        },
-    )
-    assert create_module_response.status_code == 200
-
-    create_environment_response = client.post(
-        f"/api/v1/projects/{project_id}/environments",
-        json={
-            "env_code": "UAT",
-            "env_name": "UAT Environment",
-            "env_type": "TEST",
-        },
-    )
-    assert create_environment_response.status_code == 200
-
-    release_id = create_release_response.json()["data"]["release_id"]
-    module_id = create_module_response.json()["data"]["module_id"]
-    environment_id = create_environment_response.json()["data"]["environment_id"]
-
-    delete_release_response = client.delete(f"/api/v1/projects/{project_id}/releases/{release_id}")
-    assert delete_release_response.status_code == 200
-
-    delete_module_response = client.delete(f"/api/v1/projects/{project_id}/modules/{module_id}")
-    assert delete_module_response.status_code == 200
-
-    delete_environment_response = client.delete(
-        f"/api/v1/projects/{project_id}/environments/{environment_id}"
-    )
-    assert delete_environment_response.status_code == 200
-
-
-def test_user_create_rejects_duplicate_username() -> None:
-    first_response = client.post(
-        "/api/v1/users",
-        json={
-            "username": "lisi",
-            "display_name": "李四",
-            "email": "lisi@example.com",
-        },
-    )
-    assert first_response.status_code == 200
-
-    duplicate_response = client.post(
-        "/api/v1/users",
-        json={
-            "username": "lisi",
-            "display_name": "李四-重复",
-            "email": "lisi-duplicate@example.com",
-        },
-    )
-    assert duplicate_response.status_code == 409
-    assert duplicate_response.json()["message"] == "username already exists"
-
-
-def test_project_create_rejects_unknown_owner() -> None:
-    response = client.post(
-        "/api/v1/projects",
-        json={
-            "project_code": "ATP-INVALID-OWNER",
-            "project_name": "Invalid Owner Project",
-            "owner_id": 999,
-        },
-    )
-    assert response.status_code == 404
-    assert response.json()["success"] is False
-    assert response.json()["message"] == "owner not found"
-
-
-def test_requirement_create_rejects_unknown_owner() -> None:
-    response = client.post(
-        "/api/v1/requirements",
-        json={
-            "project_id": 1,
-            "release_id": 3001,
-            "module_id": 4001,
-            "requirement_code": "REQ-ATP-INVALID-OWNER",
-            "title": "Invalid owner requirement",
-            "content": "content",
-            "acceptance_criteria": "criteria",
-            "priority": "P1",
-            "owner_id": 999,
-        },
-    )
-    assert response.status_code == 404
-    assert response.json()["message"] == "owner not found"
-
-
-def test_review_create_rejects_unknown_participant() -> None:
-    response = client.post(
-        "/api/v1/review-tasks",
-        json={
-            "project_id": 1,
-            "requirement_id": 1,
-            "requirement_version_id": 1,
-            "title": "Review with invalid participant",
-            "participant_user_ids": [999],
-        },
-    )
-    assert response.status_code == 404
-    assert response.json()["message"] == "participant not found"
 
 
 def test_requirement_versioning_and_baseline() -> None:

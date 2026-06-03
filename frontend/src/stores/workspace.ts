@@ -1,5 +1,4 @@
 import { defineStore } from "pinia";
-import axios from "axios";
 
 import {
   backendApi,
@@ -8,15 +7,8 @@ import {
   type ExecutionJobItem,
   type ExecutionPlanCreatePayload,
   type ExecutionPlanItem,
-  type EnvironmentCreatePayload,
-  type EnvironmentUpdatePayload,
-  type ModuleCreatePayload,
-  type ModuleUpdatePayload,
   type ProjectCreatePayload,
   type ProjectItem,
-  type ProjectUpdatePayload,
-  type ReleaseCreatePayload,
-  type ReleaseUpdatePayload,
   type ReportGeneratePayload,
   type ReportItem,
   type RequirementCreatePayload,
@@ -29,14 +21,11 @@ import {
   type TestPointGeneratePayload,
   type TestPointItem,
   type TestPointVersionItem,
-  type UserCreatePayload,
-  type UserItem,
 } from "@/lib/api";
 
 interface WorkspaceState {
   loading: boolean;
   actionLoading: boolean;
-  users: UserItem[];
   projects: ProjectItem[];
   requirements: RequirementItem[];
   reviews: ReviewItem[];
@@ -57,7 +46,6 @@ export const useWorkspaceStore = defineStore("workspace", {
   state: (): WorkspaceState => ({
     loading: false,
     actionLoading: false,
-    users: [],
     projects: [],
     requirements: [],
     reviews: [],
@@ -79,38 +67,31 @@ export const useWorkspaceStore = defineStore("workspace", {
     },
   },
   actions: {
-    resolveErrorMessage(error: unknown, fallback: string): string {
-      if (axios.isAxiosError(error)) {
-        const responseMessage = error.response?.data?.message;
-        if (typeof responseMessage === "string" && responseMessage.trim()) {
-          return responseMessage;
-        }
-      }
-      return error instanceof Error ? error.message : fallback;
-    },
-
-    async loadUsers(force = false): Promise<void> {
-      if (!force && this.users.length) {
-        return;
-      }
-      const users = await backendApi.getUsers();
-      this.users = users.items;
-    },
-
     async bootstrap(): Promise<void> {
       this.loading = true;
       this.error = null;
       try {
-        await this.loadUsers(true);
-        const projects = await backendApi.getProjects();
-        const requirements = await backendApi.getRequirements();
-        const reviews = await backendApi.getReviews();
-        const testPoints = await backendApi.getTestPoints();
-        const testCases = await backendApi.getTestCases();
-        const executionPlans = await backendApi.getExecutionPlans();
-        const executionJobs = await backendApi.getExecutionJobs();
-        const bugs = await backendApi.getBugs();
-        const reports = await backendApi.getReports();
+        const [
+          projects,
+          requirements,
+          reviews,
+          testPoints,
+          testCases,
+          executionPlans,
+          executionJobs,
+          bugs,
+          reports,
+        ] = await Promise.all([
+          backendApi.getProjects(),
+          backendApi.getRequirements(),
+          backendApi.getReviews(),
+          backendApi.getTestPoints(),
+          backendApi.getTestCases(),
+          backendApi.getExecutionPlans(),
+          backendApi.getExecutionJobs(),
+          backendApi.getBugs(),
+          backendApi.getReports(),
+        ]);
 
         this.projects = projects.items;
         this.requirements = requirements.items;
@@ -122,7 +103,7 @@ export const useWorkspaceStore = defineStore("workspace", {
         this.bugs = bugs.items;
         this.reports = reports.items;
       } catch (error) {
-        this.error = this.resolveErrorMessage(error, "加载失败");
+        this.error = error instanceof Error ? error.message : "加载失败";
       } finally {
         this.loading = false;
       }
@@ -148,7 +129,7 @@ export const useWorkspaceStore = defineStore("workspace", {
         this.setActionFeedback(successMessage, "success");
         return result;
       } catch (error) {
-        const message = this.resolveErrorMessage(error, "操作失败");
+        const message = error instanceof Error ? error.message : "操作失败";
         this.error = message;
         this.setActionFeedback(message, "error");
         return null;
@@ -159,74 +140,6 @@ export const useWorkspaceStore = defineStore("workspace", {
 
     createProject(payload: ProjectCreatePayload) {
       return this.performAction(() => backendApi.createProject(payload), "项目创建成功");
-    },
-
-    updateProject(projectId: number, payload: ProjectUpdatePayload) {
-      return this.performAction(
-        () => backendApi.updateProject(projectId, payload).then((response) => response.data.data),
-        "项目已更新",
-      );
-    },
-
-    createUser(payload: UserCreatePayload) {
-      return this.performAction(() => backendApi.createUser(payload), "负责人已添加");
-    },
-
-    createProjectRelease(projectId: number, payload: ReleaseCreatePayload) {
-      return this.performAction(() => backendApi.createProjectRelease(projectId, payload), "发版已添加");
-    },
-
-    createProjectModule(projectId: number, payload: ModuleCreatePayload) {
-      return this.performAction(() => backendApi.createProjectModule(projectId, payload), "模块已添加");
-    },
-
-    createProjectEnvironment(projectId: number, payload: EnvironmentCreatePayload) {
-      return this.performAction(() => backendApi.createProjectEnvironment(projectId, payload), "环境已添加");
-    },
-
-    deleteProjectRelease(projectId: number, releaseId: number) {
-      return this.performAction(
-        () => backendApi.deleteProjectRelease(projectId, releaseId).then(() => null),
-        "发版已删除",
-      );
-    },
-
-    deleteProjectModule(projectId: number, moduleId: number) {
-      return this.performAction(
-        () => backendApi.deleteProjectModule(projectId, moduleId).then(() => null),
-        "模块已删除",
-      );
-    },
-
-    deleteProjectEnvironment(projectId: number, environmentId: number) {
-      return this.performAction(
-        () => backendApi.deleteProjectEnvironment(projectId, environmentId).then(() => null),
-        "环境已删除",
-      );
-    },
-
-    updateProjectRelease(projectId: number, releaseId: number, payload: ReleaseUpdatePayload) {
-      return this.performAction(
-        () => backendApi.updateProjectRelease(projectId, releaseId, payload).then((response) => response.data.data),
-        "发版已更新",
-      );
-    },
-
-    updateProjectModule(projectId: number, moduleId: number, payload: ModuleUpdatePayload) {
-      return this.performAction(
-        () => backendApi.updateProjectModule(projectId, moduleId, payload).then((response) => response.data.data),
-        "模块已更新",
-      );
-    },
-
-    updateProjectEnvironment(projectId: number, environmentId: number, payload: EnvironmentUpdatePayload) {
-      return this.performAction(
-        () =>
-          backendApi
-            .updateProjectEnvironment(projectId, environmentId, payload)
-            .then((response) => response.data.data),
-        "环境已更新",
-      );
     },
 
     createRequirement(payload: RequirementCreatePayload) {

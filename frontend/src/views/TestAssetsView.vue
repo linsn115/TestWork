@@ -8,12 +8,8 @@
             <input v-model.number="filterForm.project_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">需求</span>
-            <select v-model.number="filterForm.requirement_id" class="control-select">
-              <option v-for="option in requirementOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">需求 ID</span>
+            <input v-model.number="filterForm.requirement_id" class="control" type="number" min="1" />
           </label>
           <div class="action-row">
             <button class="button-primary" type="button" @click="applyFilters">应用筛选</button>
@@ -43,20 +39,12 @@
             <input v-model.number="testPointForm.project_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">需求</span>
-            <select v-model.number="testPointForm.requirement_id" class="control-select">
-              <option v-for="option in requirementOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">需求 ID</span>
+            <input v-model.number="testPointForm.requirement_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">需求版本</span>
-            <select v-model.number="testPointForm.requirement_version_id" class="control-select">
-              <option v-for="option in requirementVersionOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">需求版本 ID</span>
+            <input v-model.number="testPointForm.requirement_version_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
             <span class="field-label">模板版本</span>
@@ -101,28 +89,16 @@
             <input v-model.number="testCaseForm.project_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">需求</span>
-            <select v-model.number="testCaseForm.requirement_id" class="control-select">
-              <option v-for="option in requirementOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">需求 ID</span>
+            <input v-model.number="testCaseForm.requirement_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">测试点</span>
-            <select v-model.number="testCaseForm.test_point_id" class="control-select">
-              <option v-for="option in testPointOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">测试点 ID</span>
+            <input v-model.number="testCaseForm.test_point_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
-            <span class="field-label">测试点版本</span>
-            <select v-model.number="testCaseForm.test_point_version_id" class="control-select">
-              <option v-for="option in testPointVersionOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
+            <span class="field-label">测试点版本 ID</span>
+            <input v-model.number="testCaseForm.test_point_version_id" class="control" type="number" min="1" />
           </label>
           <label class="field">
             <span class="field-label">框架类型</span>
@@ -178,7 +154,6 @@ const selectedPointId = ref<number | null>(null);
 const selectedCaseId = ref<number | null>(null);
 const selectedPointVersions = ref<TestPointVersionItem[]>([]);
 const selectedCaseVersions = ref<TestCaseVersionItem[]>([]);
-const requirementVersions = ref<Array<{ requirement_version_id: number; version_no: number; review_status: string }>>([]);
 const contextReviewTaskId = ref<number | null>(null);
 const contextReviewIssueId = ref<number | null>(null);
 
@@ -233,36 +208,6 @@ const testCaseRows = computed(() =>
     title: item.title,
     framework_type: item.framework_type,
     status: item.status,
-  })),
-);
-
-const requirementOptions = computed(() =>
-  workspace.requirements.map((item) => ({
-    value: item.requirement_id,
-    label: `${item.requirement_code} / ${item.title}`,
-  })),
-);
-
-const requirementVersionOptions = computed(() =>
-  requirementVersions.value.map((item) => ({
-    value: item.requirement_version_id,
-    label: `v${item.version_no} / ${item.review_status} (#${item.requirement_version_id})`,
-  })),
-);
-
-const testPointOptions = computed(() =>
-  workspace.testPoints
-    .filter((item) => item.requirement_id === testCaseForm.requirement_id)
-    .map((item) => ({
-      value: item.test_point_id,
-      label: `${item.title} (#${item.test_point_id})`,
-    })),
-);
-
-const testPointVersionOptions = computed(() =>
-  selectedPointVersions.value.map((item) => ({
-    value: item.test_point_version_id,
-    label: `${item.title} (#${item.test_point_version_id})`,
   })),
 );
 
@@ -328,33 +273,6 @@ const drilldownContextEntries = computed(() => {
   return entries;
 });
 
-watch(
-  () => testPointForm.requirement_id,
-  () => {
-    void loadRequirementVersions(testPointForm.requirement_id);
-  },
-);
-
-watch(
-  () => testCaseForm.requirement_id,
-  () => {
-    const firstPoint = testPointOptions.value[0];
-    if (firstPoint && firstPoint.value !== testCaseForm.test_point_id) {
-      testCaseForm.test_point_id = firstPoint.value;
-      void selectPoint(firstPoint.value);
-    }
-  },
-);
-
-watch(
-  () => testCaseForm.test_point_id,
-  (testPointId) => {
-    if (testPointId > 0) {
-      void selectPoint(testPointId);
-    }
-  },
-);
-
 onMounted(async () => {
   await syncFromRoute();
 });
@@ -383,21 +301,12 @@ async function syncFromRoute() {
   contextReviewTaskId.value = routeReviewTaskId;
   contextReviewIssueId.value = routeReviewIssueId;
 
-  if (!workspace.requirements.length) {
-    await workspace.bootstrap();
-  }
-
   if (routeRequirementId) {
     filterForm.requirement_id = routeRequirementId;
     testPointForm.requirement_id = routeRequirementId;
     testCaseForm.requirement_id = routeRequirementId;
-  } else if (workspace.requirements[0]) {
-    filterForm.requirement_id = workspace.requirements[0].requirement_id;
-    testPointForm.requirement_id = workspace.requirements[0].requirement_id;
-    testCaseForm.requirement_id = workspace.requirements[0].requirement_id;
   }
 
-  await loadRequirementVersions(testPointForm.requirement_id);
   await applyFilters();
 
   const targetPointId = routePointId ?? workspace.testPoints[0]?.test_point_id ?? null;
@@ -408,18 +317,6 @@ async function syncFromRoute() {
   }
   if (targetCaseId) {
     await selectCase(targetCaseId);
-  }
-}
-
-async function loadRequirementVersions(requirementId: number) {
-  if (!Number.isFinite(requirementId) || requirementId <= 0) {
-    requirementVersions.value = [];
-    return;
-  }
-
-  requirementVersions.value = await backendApi.getRequirementVersions(requirementId);
-  if (requirementVersions.value[0]) {
-    testPointForm.requirement_version_id = requirementVersions.value[0].requirement_version_id;
   }
 }
 
