@@ -24,7 +24,14 @@ const checks = [
   {
     file: "src/views/ProjectsView.vue",
     description: "项目创建校验",
-    includes: ["firstInvalid", "requiredText(form.project_code", "positiveNumber(form.owner_id"],
+    includes: [
+      "firstInvalid",
+      "requiredText(form.project_code",
+      "positiveNumber(form.owner_id",
+      "createOwner",
+      "ownerOptions",
+      "workspace.createUser",
+    ],
   },
   {
     file: "src/views/RequirementsView.vue",

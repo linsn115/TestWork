@@ -12,6 +12,7 @@ const frontendRoutes = [
 
 const apiPaths = [
   "/health",
+  "/users",
   "/projects",
   "/requirements",
   "/review-tasks",
