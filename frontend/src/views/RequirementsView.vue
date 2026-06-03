@@ -4,8 +4,12 @@
       <ActionPanel title="需求筛选" copy="按项目和状态筛选需求列表。">
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目 ID</span>
-            <input v-model.number="filterForm.project_id" class="control" type="number" min="1" />
+            <span class="field-label">项目</span>
+            <select v-model.number="filterForm.project_id" class="control-select">
+              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
+                {{ project.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
             <span class="field-label">需求状态</span>
@@ -25,7 +29,7 @@
 
       <DataTablePanel
         title="需求列表"
-        copy="查看需求编码、标题、状态和当前版本。"
+        copy="查看需求编号、标题、状态和当前版本。"
         :rows="tableRows"
         :columns="columns"
         row-key="requirement_id"
@@ -38,7 +42,7 @@
     <div class="side-panel stack">
       <DetailPanel
         title="需求详情"
-        copy="查看当前版本、评审状态和关联覆盖范围。"
+        copy="查看当前版本、负责人、评审状态和关联覆盖范围。"
         :entries="detailEntries"
       />
       <DetailPanel
@@ -88,16 +92,28 @@
       >
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目 ID</span>
-            <input v-model.number="form.project_id" class="control" type="number" min="1" />
+            <span class="field-label">项目</span>
+            <select v-model.number="form.project_id" class="control-select">
+              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
+                {{ project.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
-            <span class="field-label">发版 ID</span>
-            <input v-model.number="form.release_id" class="control" type="number" min="1" />
+            <span class="field-label">发版</span>
+            <select v-model.number="form.release_id" class="control-select">
+              <option v-for="release in releaseOptions" :key="release.value" :value="release.value">
+                {{ release.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
-            <span class="field-label">模块 ID</span>
-            <input v-model.number="form.module_id" class="control" type="number" min="1" />
+            <span class="field-label">模块</span>
+            <select v-model.number="form.module_id" class="control-select">
+              <option v-for="module in moduleOptions" :key="module.value" :value="module.value">
+                {{ module.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
             <span class="field-label">需求编码</span>
@@ -124,8 +140,12 @@
             <textarea v-model="form.acceptance_criteria" class="control-textarea"></textarea>
           </label>
           <label class="field">
-            <span class="field-label">负责人 ID</span>
-            <input v-model.number="form.owner_id" class="control" type="number" min="1" />
+            <span class="field-label">负责人</span>
+            <select v-model.number="form.owner_id" class="control-select">
+              <option v-for="owner in ownerOptions" :key="owner.user_id" :value="owner.user_id">
+                {{ owner.display_name }} (#{{ owner.user_id }})
+              </option>
+            </select>
           </label>
           <div class="action-row">
             <button class="button-primary" type="button" :disabled="workspace.actionLoading" @click="submit">
@@ -149,6 +169,8 @@ import DataTablePanel from "@/components/DataTablePanel.vue";
 import DetailPanel from "@/components/DetailPanel.vue";
 import {
   backendApi,
+  type ModuleItem,
+  type ReleaseItem,
   type RequirementDetail,
   type RequirementDrilldown,
   type RequirementVersionSummaryItem,
@@ -164,6 +186,40 @@ const selectedRequirementId = ref<number | null>(null);
 const selectedRequirement = ref<RequirementDetail | null>(null);
 const selectedVersions = ref<RequirementVersionSummaryItem[]>([]);
 const drilldown = ref<RequirementDrilldown | null>(null);
+const releases = ref<ReleaseItem[]>([]);
+const modules = ref<ModuleItem[]>([]);
+
+const ownerOptions = computed(() => workspace.users);
+const ownerNameById = computed(
+  () =>
+    new Map(
+      workspace.users.map((item) => [
+        item.user_id,
+        `${item.display_name} (#${item.user_id})`,
+      ]),
+    ),
+);
+
+const projectOptions = computed(() =>
+  workspace.projects.map((item) => ({
+    value: item.project_id,
+    label: `${item.project_code} / ${item.project_name}`,
+  })),
+);
+
+const releaseOptions = computed(() =>
+  releases.value.map((item) => ({
+    value: item.release_id,
+    label: `${item.release_code} / ${item.release_name}`,
+  })),
+);
+
+const moduleOptions = computed(() =>
+  modules.value.map((item) => ({
+    value: item.module_id,
+    label: `${item.module_code} / ${item.module_name}`,
+  })),
+);
 
 const filterForm = reactive({
   project_id: 1,
@@ -172,8 +228,8 @@ const filterForm = reactive({
 
 const form = reactive({
   project_id: 1,
-  release_id: 3001,
-  module_id: 4001,
+  release_id: 0,
+  module_id: 0,
   requirement_code: "REQ-ATP-FE-001",
   title: "支持前端工作台操作流",
   content: "为项目、需求、评审、资产和交付页面提供统一的筛选、表格和钻取能力。",
@@ -258,6 +314,12 @@ const detailEntries = computed(() => {
     { label: "需求编码", value: selectedRequirement.value.requirement_code },
     { label: "项目 ID", value: selectedRequirement.value.project_id },
     { label: "当前版本", value: selectedRequirement.value.current_version_no },
+    {
+      label: "负责人",
+      value: selectedRequirement.value.owner_id
+        ? ownerNameById.value.get(selectedRequirement.value.owner_id) ?? `#${selectedRequirement.value.owner_id}`
+        : "-",
+    },
     { label: "评审状态", value: selectedRequirement.value.current_version.review_status },
     { label: "优先级", value: selectedRequirement.value.current_version.priority ?? "-" },
     { label: "标题", value: selectedRequirement.value.current_version.title },
@@ -292,7 +354,26 @@ const relationEntries = computed(() => {
   ];
 });
 
+watch(
+  () => form.project_id,
+  () => {
+    void loadProjectResources(form.project_id);
+  },
+);
+
 onMounted(async () => {
+  await workspace.loadUsers();
+  if (!workspace.projects.length) {
+    await workspace.bootstrap();
+  }
+  if (workspace.projects[0]) {
+    filterForm.project_id = workspace.projects[0].project_id;
+    form.project_id = workspace.projects[0].project_id;
+  }
+  if (workspace.users[0] && !ownerNameById.value.has(form.owner_id)) {
+    form.owner_id = workspace.users[0].user_id;
+  }
+  await loadProjectResources(form.project_id);
   await syncFromRoute();
 });
 
@@ -303,12 +384,34 @@ watch(
   },
 );
 
+async function loadProjectResources(projectId: number) {
+  if (!Number.isFinite(projectId) || projectId <= 0) {
+    releases.value = [];
+    modules.value = [];
+    return;
+  }
+  const [releaseItems, moduleItems] = await Promise.all([
+    backendApi.getProjectReleases(projectId),
+    backendApi.getProjectModules(projectId),
+  ]);
+  releases.value = releaseItems;
+  modules.value = moduleItems;
+  if (releases.value[0]) {
+    form.release_id = releases.value[0].release_id;
+  }
+  if (modules.value[0]) {
+    form.module_id = modules.value[0].module_id;
+  }
+}
+
 async function syncFromRoute() {
   const routeProjectId = route.query.projectId ? Number(route.query.projectId) : null;
   const routeRequirementId = route.query.requirementId ? Number(route.query.requirementId) : null;
 
   if (routeProjectId) {
     filterForm.project_id = routeProjectId;
+    form.project_id = routeProjectId;
+    await loadProjectResources(routeProjectId);
   }
 
   await applyFilters();

@@ -4,12 +4,14 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import AppError
 from app.db.models.requirement import Requirement, RequirementVersion
 from app.db.models.review import ReviewComment, ReviewIssue, ReviewParticipant, ReviewTask
+from app.db.models.user import User
 from app.services.requirements import (
     get_requirement,
     get_requirement_version,
     seed_requirements,
     set_requirement_review_state,
 )
+from app.services.users import require_user, require_users
 
 
 def _build_review_task_detail(db: Session, review: ReviewTask) -> dict:
@@ -79,10 +81,15 @@ def seed_reviews(db: Session) -> None:
     )
     db.add(review)
     db.flush()
+    reviewer = db.scalar(
+        select(User).where(User.username == "reviewer", User.is_deleted.is_(False))
+    )
+    if not reviewer:
+        raise AppError("default reviewer not found", status_code=500)
     db.add_all(
         [
             ReviewParticipant(review_task_id=review.id, user_id=requirement.owner_id, role_type="OWNER"),
-            ReviewParticipant(review_task_id=review.id, user_id=requirement.owner_id + 1, role_type="REVIEWER"),
+            ReviewParticipant(review_task_id=review.id, user_id=reviewer.id, role_type="REVIEWER"),
         ]
     )
     db.commit()
@@ -121,6 +128,8 @@ def create_review_task(db: Session, payload: dict) -> dict:
     get_requirement_version(db, payload["requirement_id"], payload["requirement_version_id"])
     if payload["project_id"] != requirement["project_id"]:
         raise AppError("project does not match requirement", status_code=400)
+    require_user(db, payload.get("owner_id") or requirement["owner_id"], "owner not found")
+    require_users(db, payload.get("participant_user_ids", []), "participant not found")
 
     sequence = (db.scalar(select(func.count(ReviewTask.id))) or 0) + 1
     task_no = f"RV-{payload['project_id']}-{sequence:04d}"

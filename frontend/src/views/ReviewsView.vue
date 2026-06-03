@@ -4,12 +4,20 @@
       <ActionPanel title="评审筛选" copy="按项目和需求筛选评审任务。">
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目 ID</span>
-            <input v-model.number="filterForm.project_id" class="control" type="number" min="1" />
+            <span class="field-label">项目</span>
+            <select v-model.number="filterForm.project_id" class="control-select">
+              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
+                {{ project.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
-            <span class="field-label">需求 ID</span>
-            <input v-model.number="filterForm.requirement_id" class="control" type="number" min="1" />
+            <span class="field-label">需求</span>
+            <select v-model.number="filterForm.requirement_id" class="control-select">
+              <option v-for="option in requirementOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
           </label>
           <div class="action-row">
             <button class="button-primary" type="button" @click="applyFilters">应用筛选</button>
@@ -62,24 +70,40 @@
       >
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">项目 ID</span>
-            <input v-model.number="form.project_id" class="control" type="number" min="1" />
+            <span class="field-label">项目</span>
+            <select v-model.number="form.project_id" class="control-select">
+              <option v-for="project in projectOptions" :key="project.value" :value="project.value">
+                {{ project.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
-            <span class="field-label">需求 ID</span>
-            <input v-model.number="form.requirement_id" class="control" type="number" min="1" />
+            <span class="field-label">需求</span>
+            <select v-model.number="form.requirement_id" class="control-select">
+              <option v-for="option in formRequirementOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
-            <span class="field-label">需求版本 ID</span>
-            <input v-model.number="form.requirement_version_id" class="control" type="number" min="1" />
+            <span class="field-label">需求版本</span>
+            <select v-model.number="form.requirement_version_id" class="control-select">
+              <option v-for="option in requirementVersionOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
           </label>
           <label class="field">
             <span class="field-label">评审标题</span>
             <input v-model="form.title" class="control" />
           </label>
           <label class="field">
-            <span class="field-label">参与人 ID</span>
-            <input v-model="participantInput" class="control" placeholder="1,2,3" />
+            <span class="field-label">参与人</span>
+            <select v-model="selectedParticipantIds" class="control-select" multiple>
+              <option v-for="user in participantOptions" :key="user.user_id" :value="String(user.user_id)">
+                {{ user.display_name }} (#{{ user.user_id }})
+              </option>
+            </select>
           </label>
           <div class="action-row">
             <button class="button-primary" type="button" :disabled="workspace.actionLoading" @click="submit">
@@ -100,7 +124,7 @@ import { useRoute, useRouter } from "vue-router";
 import ActionPanel from "@/components/ActionPanel.vue";
 import DataTablePanel from "@/components/DataTablePanel.vue";
 import DetailPanel from "@/components/DetailPanel.vue";
-import { backendApi, type ReviewDrilldown } from "@/lib/api";
+import { backendApi, type ReviewDrilldown, type RequirementVersionSummaryItem } from "@/lib/api";
 import { firstInvalid, nonEmptyNumberList, positiveNumber, requiredText } from "@/lib/validation";
 import { useWorkspaceStore } from "@/stores/workspace";
 
@@ -110,6 +134,46 @@ const router = useRouter();
 
 const selectedReviewId = ref<number | null>(null);
 const selectedReview = ref<ReviewDrilldown | null>(null);
+const requirementVersions = ref<RequirementVersionSummaryItem[]>([]);
+
+const participantOptions = computed(() => workspace.users);
+const participantNameById = computed(
+  () =>
+    new Map(
+      workspace.users.map((item) => [
+        item.user_id,
+        `${item.display_name} (#${item.user_id})`,
+      ]),
+    ),
+);
+
+const projectOptions = computed(() =>
+  workspace.projects.map((item) => ({
+    value: item.project_id,
+    label: `${item.project_code} / ${item.project_name}`,
+  })),
+);
+
+const requirementOptions = computed(() =>
+  workspace.requirements.map((item) => ({
+    value: item.requirement_id,
+    label: `${item.requirement_code} / ${item.title}`,
+  })),
+);
+
+const formRequirementOptions = computed(() =>
+  workspace.requirements.map((item) => ({
+    value: item.requirement_id,
+    label: `${item.requirement_code} / ${item.title}`,
+  })),
+);
+
+const requirementVersionOptions = computed(() =>
+  requirementVersions.value.map((item) => ({
+    value: item.requirement_version_id,
+    label: `v${item.version_no} / ${item.review_status} (#${item.requirement_version_id})`,
+  })),
+);
 
 const filterForm = reactive({
   project_id: 1,
@@ -123,7 +187,7 @@ const form = reactive({
   title: "前端工作台链路评审",
 });
 
-const participantInput = ref("1,2");
+const selectedParticipantIds = ref<string[]>(["1", "2"]);
 
 const columns = [
   { key: "review_task_id", label: "评审 ID", sortable: true },
@@ -163,7 +227,13 @@ const detailEntries = computed(() => {
 
   return [
     { label: "需求版本 ID", value: selectedReview.value.requirement_version_id },
-    { label: "参与人", value: selectedReview.value.participant_user_ids.join(", ") || "-" },
+    {
+      label: "参与人",
+      value:
+        selectedReview.value.participant_user_ids
+          .map((id) => participantNameById.value.get(id) ?? `#${id}`)
+          .join(", ") || "-",
+    },
     { label: "评论数", value: selectedReview.value.comment_count },
     { label: "问题数", value: selectedReview.value.issue_count },
     { label: "摘要", value: selectedReview.value.summary ?? "-" },
@@ -189,7 +259,43 @@ const issueRows = computed(() =>
   })),
 );
 
+watch(
+  () => form.project_id,
+  async () => {
+    if (formRequirementOptions.value[0]) {
+      form.requirement_id = formRequirementOptions.value[0].value;
+      await loadRequirementVersions(form.requirement_id);
+      syncReviewDraftTitle();
+    }
+  },
+);
+
+watch(
+  () => form.requirement_id,
+  async () => {
+    await loadRequirementVersions(form.requirement_id);
+    syncReviewDraftTitle();
+  },
+);
+
 onMounted(async () => {
+  await workspace.loadUsers();
+  if (!workspace.projects.length || !workspace.requirements.length) {
+    await workspace.bootstrap();
+  }
+  if (workspace.users.length) {
+    selectedParticipantIds.value = workspace.users.slice(0, 2).map((item) => String(item.user_id));
+  }
+  if (workspace.projects[0]) {
+    filterForm.project_id = workspace.projects[0].project_id;
+    form.project_id = workspace.projects[0].project_id;
+  }
+  if (formRequirementOptions.value[0]) {
+    form.requirement_id = formRequirementOptions.value[0].value;
+    filterForm.requirement_id = formRequirementOptions.value[0].value;
+  }
+  await loadRequirementVersions(form.requirement_id);
+  syncReviewDraftTitle();
   await syncFromRoute();
 });
 
@@ -200,6 +306,24 @@ watch(
   },
 );
 
+async function loadRequirementVersions(requirementId: number) {
+  if (!Number.isFinite(requirementId) || requirementId <= 0) {
+    requirementVersions.value = [];
+    return;
+  }
+  requirementVersions.value = await backendApi.getRequirementVersions(requirementId);
+  if (requirementVersions.value[0]) {
+    form.requirement_version_id = requirementVersions.value[0].requirement_version_id;
+  }
+}
+
+function syncReviewDraftTitle() {
+  const requirement = workspace.requirements.find((item) => item.requirement_id === form.requirement_id);
+  if (requirement) {
+    form.title = `需求评审：${requirement.requirement_code}`;
+  }
+}
+
 async function syncFromRoute() {
   const routeRequirementId = route.query.requirementId ? Number(route.query.requirementId) : null;
   const routeReviewTaskId = route.query.reviewTaskId ? Number(route.query.reviewTaskId) : null;
@@ -207,6 +331,8 @@ async function syncFromRoute() {
   if (routeRequirementId) {
     filterForm.requirement_id = routeRequirementId;
     form.requirement_id = routeRequirementId;
+    await loadRequirementVersions(routeRequirementId);
+    syncReviewDraftTitle();
   }
 
   await applyFilters();
@@ -235,9 +361,8 @@ async function applyFilters() {
 }
 
 async function submit() {
-  const participant_user_ids = participantInput.value
-    .split(",")
-    .map((item) => Number(item.trim()))
+  const participant_user_ids = selectedParticipantIds.value
+    .map((item) => Number(item))
     .filter((item) => Number.isFinite(item) && item > 0);
 
   const validation = firstInvalid(
